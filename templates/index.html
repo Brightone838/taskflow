@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TaskFlow</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        input, select, button { padding: 5px; margin: 5px 0; }
+        h1, h2, h3 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>TaskFlow</h1>
+
+    <!-- Add Task Form -->
+    <h2>Add Task</h2>
+    <form method="POST" action="/add-task">
+        <input type="text" name="title" placeholder="Task title" required>
+        <input type="text" name="description" placeholder="Description">
+        <input type="number" name="assigned_to" placeholder="Assigned user ID">
+        <button type="submit">Add Task</button>
+    </form>
+
+    <!-- Filter & Search Tasks -->
+    <h2>Filter / Search Tasks</h2>
+    <form method="GET" action="/">
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="Open" {% if request.args.get('status') == 'Open' %}selected{% endif %}>Open</option>
+            <option value="In Progress" {% if request.args.get('status') == 'In Progress' %}selected{% endif %}>In Progress</option>
+            <option value="Done" {% if request.args.get('status') == 'Done' %}selected{% endif %}>Done</option>
+        </select>
+        <input type="number" name="assigned_to" placeholder="Assigned user ID" value="{{ request.args.get('assigned_to', '') }}">
+        <input type="text" name="search" placeholder="Search by title" value="{{ request.args.get('search', '') }}">
+        <button type="submit">Filter</button>
+    </form>
+
+    <!-- Task Summary -->
+    <h3>Task Summary:</h3>
+    <ul>
+        <li>Open: {{ tasks | selectattr('status','equalto','Open') | list | length }}</li>
+        <li>In Progress: {{ tasks | selectattr('status','equalto','In Progress') | list | length }}</li>
+        <li>Done: {{ tasks | selectattr('status','equalto','Done') | list | length }}</li>
+    </ul>
+
+    <!-- Tasks Table -->
+    <h2>Tasks</h2>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Assigned To</th>
+            <th>Change Status</th>
+        </tr>
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.id }}</td>
+            <td>{{ task.title }}</td>
+            <td>{{ task.description }}</td>
+            <td>{{ task.status }}</td>
+            <td>{{ task.assigned_to }}</td>
+            <td>
+                <form method="POST" action="/update-task/{{ task.id }}">
+                    <select name="status">
+                        <option value="Open" {% if task.status == 'Open' %}selected{% endif %}>Open</option>
+                        <option value="In Progress" {% if task.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                        <option value="Done" {% if task.status == 'Done' %}selected{% endif %}>Done</option>
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
